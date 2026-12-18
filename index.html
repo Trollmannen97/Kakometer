@@ -3,1024 +3,943 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+  <meta name="theme-color" content="#f6f3ee" />
   <title>Kakometer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23a3324f'/%3E%3Cpath d='M8 22h16v3H8zM9 15h14v6H9zM15 9h2v5h-2z' fill='%23fff'/%3E%3C/svg%3E" />
 
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-2: #faf8f5;
+      --ink: #1d1a18;
+      --muted: #6f6862;
+      --faint: #9a928a;
+      --line: #e8e2da;
+      --line-strong: #d9d1c7;
+      --brand: #a3324f;
+      --brand-ink: #ffffff;
+      --brand-soft: #f6e6ea;
+      --good: #2e7d4f;
+      --good-soft: #e6f2ea;
+      --bad: #c2522d;
+      --bad-soft: #fbeae3;
+      --warn: #b7791f;
+      --warn-soft: #fbf1df;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(29, 26, 24, 0.04), 0 4px 16px rgba(29, 26, 24, 0.04);
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #fff1f8, #f7e7ff);
-      color: #2b1b2f;
-      min-height: 100vh;
-      padding: 32px;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1100px;
+    h1, h2, h3 { margin: 0; letter-spacing: -0.015em; }
+
+    button, input, select { font: inherit; color: inherit; }
+
+    button { cursor: pointer; }
+
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ---------- Topplinje ---------- */
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 243, 238, 0.88);
+      backdrop-filter: saturate(1.4) blur(10px);
+      -webkit-backdrop-filter: saturate(1.4) blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
       margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 32px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      margin-right: auto;
     }
 
-    h1 {
-      font-size: clamp(2.2rem, 5vw, 4rem);
-      margin: 0;
-      font-family: Georgia, serif;
-    }
-
-    .subtitle {
-      font-size: 1.1rem;
-      opacity: 0.8;
-      margin-top: 8px;
-    }
-
-    .grid {
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--brand);
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      place-items: center;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #ece7e0;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button:hover { color: var(--ink); }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(29, 26, 24, 0.1);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-primary { background: var(--brand); color: var(--brand-ink); }
+    .btn-primary:hover { background: #8c2a43; }
+
+    .btn-ghost {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .btn-ghost:hover { border-color: var(--ink); }
+
+    .btn-text {
+      background: none;
+      border: 0;
+      padding: 6px 0;
+      color: var(--brand);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .btn-text:hover { text-decoration: underline; }
+
+    /* ---------- Layout ---------- */
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+      display: grid;
       gap: 24px;
     }
 
-    @media (max-width: 850px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .card {
-      background: rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(10px);
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      border-radius: 28px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(120, 61, 120, 0.15);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
     }
 
-    .barometer-card {
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px 0;
+    }
+
+    .section-head h2 { font-size: 1.05rem; font-weight: 650; }
+
+    .section-sub { color: var(--muted); font-size: 0.875rem; }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+    }
+
+    /* ---------- Barometer ---------- */
+
+    .overview {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+    }
+
+    .gauge-panel {
+      padding: 28px 28px 24px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .gauge { position: relative; width: 220px; }
+
+    .gauge svg { display: block; width: 100%; height: auto; }
+
+    .gauge-track { stroke: #efe9e2; }
+
+    .gauge-fill {
+      transition: stroke-dashoffset 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), stroke 0.3s;
+    }
+
+    .gauge-value {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
       text-align: center;
     }
 
-    .barometer-title {
-      font-size: 1.5rem;
-      margin-bottom: 12px;
-      font-weight: 800;
+    .gauge-score {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
     }
 
-    .barometer {
-      width: 100%;
-      height: 36px;
-      background: #eee;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 3px solid #2b1b2f;
-      margin: 20px 0 12px;
-    }
+    .gauge-score small { font-size: 1.1rem; font-weight: 600; color: var(--muted); margin-left: 1px; }
 
-    .barometer-fill {
-      height: 100%;
-      width: 50%;
-      background: linear-gradient(90deg, #ff4d6d, #ffb703, #70e000);
-      border-radius: 999px;
-      transition: width 0.8s ease;
-    }
-
-    .barometer-labels {
+    .gauge-scale {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
-      font-weight: 700;
-      opacity: 0.75;
+      font-size: 0.75rem;
+      color: var(--faint);
+      margin-top: 8px;
+      padding: 0 4px;
     }
 
-    .score {
-      font-size: 3rem;
-      font-weight: 900;
-      margin: 16px 0 4px;
-    }
+    .mood-title { font-size: 1.35rem; font-weight: 650; line-height: 1.3; margin-top: 6px; }
 
-    .mood {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .cake-stage {
-      min-height: 340px;
-      display: flex;
-      justify-content: center;
+    .status-pill {
+      display: inline-flex;
       align-items: center;
-      position: relative;
-      overflow: hidden;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
     }
 
-    .cake {
-      font-size: 120px;
-      transition: transform 0.8s ease;
-      filter: drop-shadow(0 20px 18px rgba(0, 0, 0, 0.18));
-      animation: cakeFloat 2.5s ease-in-out infinite;
+    .status-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
     }
 
-    @keyframes cakeFloat {
-      0%, 100% {
-        transform: translateY(0) scale(var(--cake-scale));
-      }
+    .tone-good { background: var(--good-soft); color: var(--good); }
+    .tone-warn { background: var(--warn-soft); color: var(--warn); }
+    .tone-bad { background: var(--bad-soft); color: var(--bad); }
 
-      50% {
-        transform: translateY(-10px) scale(var(--cake-scale));
-      }
+    .quote {
+      margin: 16px 0 0;
+      padding-left: 14px;
+      border-left: 2px solid var(--brand);
+      color: var(--ink);
     }
 
-    .cake-note {
-      text-align: center;
-      font-weight: 700;
-      margin-top: -20px;
-      opacity: 0.85;
-    }
+    .quote p { margin: 0; font-size: 0.95rem; }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-top: 24px;
-    }
-
-    @media (max-width: 850px) {
-      .stats {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 550px) {
-      .stats {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .stat-box {
-      background: #fff;
-      border-radius: 22px;
-      padding: 18px;
-      text-align: center;
-      border: 2px dashed #e4badb;
-    }
-
-    .stat-number {
-      font-size: 2rem;
-      font-weight: 900;
-    }
-
-    .stat-label {
-      opacity: 0.75;
+    .quote cite {
+      display: block;
       margin-top: 4px;
-      font-size: 0.9rem;
+      font-style: normal;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
+
+    .kpis {
+      border-left: 1px solid var(--line);
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+    }
+
+    .kpi {
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .kpi + .kpi { border-top: 1px solid var(--line); }
+
+    .kpi-label { color: var(--muted); font-size: 0.9rem; }
+
+    .kpi-value { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    /* ---------- Innsikt ---------- */
 
     .insights {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 16px;
-      margin-top: 24px;
     }
 
-    .insight-card {
-      background: rgba(255, 255, 255, 0.85);
-      border: 2px solid rgba(255, 255, 255, 0.95);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 14px 34px rgba(120, 61, 120, 0.12);
-    }
-
-    .insight-label {
-      color: #5d3264;
-      font-size: 0.78rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
+    .insight { padding: 18px 20px; }
 
     .insight-value {
-      margin-top: 8px;
-      font-size: 1.08rem;
-      font-weight: 900;
-      line-height: 1.25;
-    }
-
-    .insight-detail {
-      margin-top: 8px;
-      color: #5d3264;
-      font-size: 0.9rem;
-      line-height: 1.35;
-    }
-
-    @media (max-width: 950px) {
-      .insights {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .quote {
-      margin-top: 18px;
-      background: #2b1b2f;
-      color: white;
-      border-radius: 20px;
-      padding: 18px;
       font-size: 1.05rem;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .year-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 24px 0;
-    }
-
-    .view-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin: 24px 0;
-    }
-
-    .view-controls .year-tabs {
-      margin: 0;
-    }
-
-    .year-tab {
-      flex: 0 0 auto;
-      background: #fff;
-      color: #2b1b2f;
-      border: 2px solid #e8c5df;
-      border-radius: 999px;
-      padding: 10px 18px;
-    }
-
-    .year-tab.active {
-      background: #2b1b2f;
-      color: white;
-      border-color: #2b1b2f;
-    }
-
-    .analysis-toggle {
-      background: #fff;
-      color: #2b1b2f;
-      border: 2px solid #2b1b2f;
-      border-radius: 999px;
-      padding: 10px 18px;
+      font-weight: 650;
+      margin-top: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .analysis-toggle.active {
-      background: #2b1b2f;
+    .insight-detail { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+    /* ---------- Kakelogg ---------- */
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .log-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .log-table td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    .log-table tr:last-child td { border-bottom: 0; }
+
+    .log-table th:first-child, .log-table td:first-child { padding-left: 24px; }
+    .log-table th:last-child, .log-table td:last-child { padding-right: 24px; text-align: right; }
+
+    .log-table tbody tr:hover { background: var(--surface-2); }
+
+    .cell-date { color: var(--muted); white-space: nowrap; }
+    .cell-cake { font-weight: 600; }
+    .cell-amount { color: var(--muted); }
+
+    .effect {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .effect::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--faint);
+    }
+
+    .effect.good { color: var(--good); }
+    .effect.good::before { background: var(--good); }
+    .effect.bad { color: var(--bad); }
+    .effect.bad::before { background: var(--bad); }
+    .effect.mixed { color: var(--warn); }
+    .effect.mixed::before { background: var(--warn); }
+    .effect.neutral { color: var(--muted); }
+
+    .delete-button {
+      border: 1px solid transparent;
+      background: none;
+      color: var(--faint);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .delete-button:hover { color: var(--bad); background: var(--bad-soft); }
+
+    .delete-button.confirm {
       color: #fff;
+      background: var(--bad);
     }
 
-    .analysis-section {
-      display: none;
-      margin-top: 24px;
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--muted);
     }
 
-    .analysis-section.visible {
-      display: block;
-    }
+    .empty-state strong { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 4px; }
 
-    .analysis-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
+    .log-footer { padding: 12px 24px 16px; border-top: 1px solid var(--line); }
 
-    .analysis-header h2 {
-      margin: 0;
-    }
+    /* ---------- Analyse ---------- */
 
-    .analysis-lead {
-      margin: 6px 0 0;
-      color: #5d3264;
-      font-weight: 700;
-      line-height: 1.35;
-    }
+    .analysis-body { padding: 16px 24px 24px; }
 
     .analysis-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
     }
 
-    .analysis-card {
-      background: #fff;
-      border: 2px solid #f0d8ec;
-      border-radius: 20px;
-      padding: 16px;
-    }
+    .analysis-card { padding: 16px 18px; }
+    .analysis-card + .analysis-card { border-left: 1px solid var(--line); }
 
-    .analysis-label {
-      color: #5d3264;
-      font-size: 0.76rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .analysis-value {
-      margin-top: 8px;
-      font-size: 1.4rem;
-      font-weight: 900;
-      line-height: 1.2;
-    }
-
-    .analysis-detail {
-      margin-top: 7px;
-      color: #5d3264;
-      font-size: 0.9rem;
-      line-height: 1.35;
-    }
+    .analysis-value { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+    .analysis-detail { color: var(--muted); font-size: 0.82rem; }
 
     .chart-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 32px;
+      margin-top: 24px;
     }
 
-    .chart-panel {
-      background: #fff;
-      border: 2px solid #f0d8ec;
-      border-radius: 20px;
-      padding: 18px;
-    }
-
-    .chart-panel h3 {
-      margin: 0 0 14px;
-      font-size: 1rem;
-    }
-
-    .bar-chart {
-      display: grid;
-      gap: 12px;
-    }
+    .chart-grid h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; }
 
     .chart-row {
       display: grid;
-      grid-template-columns: 64px 1fr 48px;
+      grid-template-columns: 44px 1fr 48px;
       align-items: center;
-      gap: 10px;
-      font-weight: 800;
+      gap: 12px;
+      font-size: 0.875rem;
+      margin-bottom: 10px;
     }
 
+    .chart-row .year { color: var(--muted); }
+    .chart-row .val { text-align: right; font-weight: 600; }
+
     .chart-track {
-      height: 16px;
-      background: #f3e1ef;
+      height: 10px;
       border-radius: 999px;
+      background: #efe9e2;
       overflow: hidden;
     }
 
     .chart-fill {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, #ff4d6d, #ffb703);
       border-radius: 999px;
+      background: var(--brand);
+      transition: width 0.6s ease;
     }
 
-    .chart-fill.good-chart {
-      background: linear-gradient(90deg, #70e000, #2b9348);
-    }
+    .chart-fill.muted { background: #c9bfb4; }
 
     .analysis-note {
       margin-top: 16px;
-      background: #2b1b2f;
-      color: #fff;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    /* ---------- Dialog / skjema ---------- */
+
+    dialog {
+      border: 0;
+      padding: 0;
       border-radius: 18px;
-      padding: 16px;
-      font-weight: 800;
-      line-height: 1.35;
+      width: min(520px, calc(100vw - 32px));
+      max-height: calc(100vh - 48px);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 24px 64px rgba(29, 26, 24, 0.22);
     }
 
-    .form-card {
-      margin-top: 24px;
+    dialog::backdrop { background: rgba(29, 26, 24, 0.38); }
+
+    dialog[open] { animation: dialogIn 0.18s ease-out; }
+
+    @keyframes dialogIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: none; }
     }
 
-    form {
+    .dialog-head {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 4px;
     }
 
-    .form-main-fields,
+    .dialog-head h2 { font-size: 1.15rem; font-weight: 650; }
+
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .icon-button:hover { background: var(--surface-2); color: var(--ink); }
+    .icon-button:disabled { opacity: 0.3; cursor: default; background: none; }
+
+    .form-body { padding: 12px 24px 8px; display: grid; gap: 16px; }
+
+    .field { display: grid; gap: 6px; }
+
+    .field label, .field-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .field-hint { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+
+    .input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 0.95rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:hover { border-color: #bfb5a9; }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(163, 50, 79, 0.14);
+    }
+
+    select.input {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%236f6862' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .cake-lines { display: grid; gap: 8px; }
+
     .cake-line {
       display: grid;
-      gap: 12px;
-    }
-
-    .form-main-fields {
-      grid-template-columns: 1fr 2fr;
-    }
-
-    .cake-line {
-      grid-template-columns: 1fr 0.45fr auto;
+      grid-template-columns: 1fr 112px 34px;
+      gap: 8px;
       align-items: center;
     }
 
-    .cake-lines {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .secondary-button {
-      background: #fff;
-      color: #2b1b2f;
-      border: 2px solid #e8c5df;
-    }
-
-    .remove-cake-line-button {
-      width: 46px;
-      height: 46px;
-      border-radius: 999px;
-      padding: 0;
-      background: #ff4d6d;
-    }
-
-    @media (max-width: 850px) {
-      .form-main-fields,
-      .cake-line {
-        grid-template-columns: 1fr;
-      }
-
-      .remove-cake-line-button {
-        width: 100%;
-      }
-    }
-
-    input,
-    select,
-    button {
-      padding: 14px 16px;
-      border-radius: 16px;
-      border: 2px solid #e8c5df;
-      font-size: 1rem;
-      font-family: inherit;
-    }
-
-    button {
-      background: #2b1b2f;
-      color: white;
-      cursor: pointer;
-      font-weight: 800;
-      border: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:hover {
-      transform: translateY(-2px);
-      opacity: 0.9;
-    }
-
-    .danger-button {
-      background: #b0003a;
-      margin-top: 12px;
-    }
-
-    .delete-cake-button {
-      background: #ff4d6d;
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .delete-cake-button:hover {
-      transform: scale(1.05);
-      opacity: 0.9;
-    }
-
-    .table-card {
-      margin-top: 24px;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    .stepper {
+      display: grid;
+      grid-template-columns: 34px 1fr 34px;
+      align-items: center;
+      height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
       overflow: hidden;
-      border-radius: 18px;
     }
 
-    th,
-    td {
-      padding: 14px;
-      text-align: left;
-      border-bottom: 1px solid #f0d8ec;
+    .stepper button {
+      height: 100%;
+      border: 0;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 1.05rem;
     }
 
-    th {
-      background: #f1d5ea;
-      color: #5d3264;
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    .stepper button:hover { color: var(--ink); background: #f0ebe5; }
 
-    tr {
-      background: rgba(255, 255, 255, 0.7);
-    }
-
-    tr:hover {
-      background: #fff5fc;
-    }
-
-    .badge {
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      display: inline-block;
-      white-space: nowrap;
-    }
-
-    .good {
-      background: #d8f8d8;
-      color: #167a16;
-    }
-
-    .bad {
-      background: #ffe0e9;
-      color: #b0003a;
-    }
-
-    .neutral {
-      background: #ece7ef;
-      color: #5d3264;
-    }
-
-    .mixed {
-      background: #fff0c2;
-      color: #7a4f00;
-    }
-
-    .mini-text {
-      font-size: 0.85rem;
-      opacity: 0.7;
-      margin-top: 12px;
-    }
-
-    .form-feedback {
-      display: none;
-      margin-top: 14px;
-      background: #d8f8d8;
-      color: #167a16;
-      border: 2px solid #b5eeb5;
-      border-radius: 16px;
-      padding: 14px 16px;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .form-feedback.visible {
-      display: block;
-    }
-
-    .empty-state {
+    .stepper input {
+      width: 100%;
+      height: 100%;
+      border: 0;
       text-align: center;
-      padding: 24px;
-      opacity: 0.7;
-      font-weight: 700;
+      font-weight: 600;
+      -moz-appearance: textfield;
+      appearance: textfield;
     }
 
-    @media (max-width: 820px) {
-      body {
-        padding: 18px;
-      }
+    .stepper input::-webkit-inner-spin-button,
+    .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-      header {
-        margin-bottom: 22px;
-      }
+    .stepper input:focus { outline: none; }
+    .stepper:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(163, 50, 79, 0.14); }
 
-      h1 {
-        font-size: 2.35rem;
-      }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
-      h2 {
-        margin-top: 0;
-      }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
 
-      .grid {
-        gap: 18px;
-      }
+    .chip:hover { border-color: var(--ink); color: var(--ink); }
 
-      .card {
-        border-radius: 20px;
-        padding: 18px;
-      }
+    .form-error {
+      color: var(--bad);
+      font-size: 0.85rem;
+      min-height: 0;
+    }
 
-      .barometer-title {
-        font-size: 1.2rem;
-      }
+    .form-error:empty { display: none; }
 
-      .score {
-        font-size: 2.5rem;
-      }
+    .dialog-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+    }
 
-      .mood,
-      .quote {
+    /* ---------- Toast ---------- */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 30px rgba(29, 26, 24, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100vw - 32px);
+      z-index: 50;
+    }
+
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { background: var(--bad); }
+
+    .footnote { text-align: center; color: var(--faint); font-size: 0.8rem; }
+
+    .skeleton { color: transparent !important; background: #efe9e2; border-radius: 6px; }
+
+    /* ---------- Responsivt ---------- */
+
+    @media (max-width: 960px) {
+      .overview { grid-template-columns: 1fr; }
+      .kpis { border-left: 0; border-top: 1px solid var(--line); grid-template-rows: none; grid-template-columns: repeat(3, 1fr); }
+      .kpi { flex-direction: column; align-items: flex-start; gap: 2px; padding: 16px 20px; }
+      .kpi + .kpi { border-top: 0; border-left: 1px solid var(--line); }
+      .kpi-value { order: -1; font-size: 1.5rem; }
+      .kpi-label { font-size: 0.82rem; }
+      .insights { grid-template-columns: repeat(2, 1fr); }
+      .analysis-grid { grid-template-columns: repeat(2, 1fr); }
+      .analysis-card:nth-child(3) { border-left: 0; }
+      .analysis-card:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    }
+
+    @media (max-width: 640px) {
+      body { font-size: 14.5px; }
+      .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+      .topbar-inner { padding: 10px 16px; gap: 10px; }
+      #openFormButton {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 30;
+        padding: 14px 18px;
         font-size: 1rem;
+        box-shadow: 0 8px 24px rgba(163, 50, 79, 0.32);
       }
+      main { padding: 16px 16px 96px; gap: 16px; }
+      .gauge-panel { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 24px 20px 20px; gap: 16px; }
+      .gauge { width: 200px; }
+      .quote { text-align: left; }
+      .insights { gap: 10px; }
+      .insight { padding: 14px 16px; }
+      .chart-grid { grid-template-columns: 1fr; gap: 16px; }
+      .section-head { padding: 18px 16px 0; }
+      .analysis-body { padding: 14px 16px 18px; }
+      .analysis-card { padding: 14px; }
+      .analysis-value { font-size: 1.2rem; }
 
-      .barometer-labels {
-        gap: 14px;
-        line-height: 1.25;
-      }
-
-      .cake-stage {
-        min-height: 210px;
-      }
-
-      .cake {
-        font-size: 92px;
-      }
-
-      .cake-note {
-        margin-top: -10px;
-      }
-
-      .year-tabs {
+      .log-table thead { display: none; }
+      .log-table, .log-table tbody, .log-table tr, .log-table td { display: block; }
+      .log-table tr {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr auto;
+        gap: 2px 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
       }
+      .log-table tr:last-child { border-bottom: 0; }
+      .log-table td { padding: 0 !important; border: 0; text-align: left !important; }
+      .log-table .cell-cake { grid-column: 1; grid-row: 1; }
+      .log-table .cell-effect { grid-column: 2; grid-row: 1; justify-self: end; }
+      .log-table .cell-meta { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 0.85rem; }
+      .log-table .cell-action { grid-column: 2; grid-row: 2; justify-self: end; }
+      .log-table .cell-date, .log-table .cell-reason { display: none; }
+      .log-table .empty-row { display: block; }
+      .log-footer { padding: 12px 16px 14px; }
 
-      .year-tab {
-        width: 100%;
+      dialog {
+        width: 100vw;
+        max-width: 100vw;
+        margin: auto 0 0;
+        border-radius: 18px 18px 0 0;
+        max-height: 92vh;
       }
-
-      .view-controls {
-        display: grid;
-        grid-template-columns: 1fr;
-        margin: 20px 0;
-      }
-
-      .analysis-toggle {
-        width: 100%;
-      }
-
-      .analysis-header,
-      .analysis-grid,
-      .chart-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .analysis-header {
-        display: grid;
-      }
-
-      .analysis-card,
-      .chart-panel {
-        border-radius: 18px;
-      }
-
-      .stats {
-        gap: 12px;
-        margin-top: 20px;
-      }
-
-      .insights {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        margin-top: 20px;
-      }
-
-      .stat-box {
-        border-radius: 18px;
-        padding: 16px;
-      }
-
-      .insight-card {
-        border-radius: 18px;
-        padding: 16px;
-      }
-
-      .table-card {
-        overflow: visible;
-      }
-
-      table,
-      thead,
-      tbody,
-      tr,
-      td {
-        display: block;
-        width: 100%;
-      }
-
-      table {
-        border-radius: 0;
-      }
-
-      thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-      }
-
-      tbody {
-        display: grid;
-        gap: 12px;
-      }
-
-      tr {
-        background: #fff;
-        border: 2px solid #f0d8ec;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 10px 24px rgba(120, 61, 120, 0.1);
-      }
-
-      tr:hover {
-        background: #fff;
-      }
-
-      td {
-        display: grid;
-        grid-template-columns: minmax(92px, 0.38fr) minmax(0, 1fr);
-        gap: 12px;
-        align-items: center;
-        padding: 12px 14px;
-        border-bottom: 1px solid #f5e4f1;
-        line-height: 1.3;
-      }
-
-      td::before {
-        content: attr(data-label);
-        color: #5d3264;
-        font-size: 0.78rem;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-      }
-
-      td:last-child {
-        border-bottom: none;
-      }
-
-      td.table-action {
-        display: block;
-      }
-
-      td.table-action::before,
-      td.empty-state::before {
-        content: none;
-      }
-
-      .delete-cake-button {
-        width: 100%;
-        padding: 12px 14px;
-        border-radius: 14px;
-      }
-
-      .empty-state {
-        display: block;
-        padding: 22px;
-      }
+      .dialog-head, .form-body { padding-left: 18px; padding-right: 18px; }
+      .dialog-foot { padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); }
+      .dialog-foot .btn { flex: 1; padding: 12px 18px; }
     }
 
-    @media (max-width: 430px) {
-      body {
-        padding: 12px;
-      }
+    @media (min-width: 641px) {
+      .cell-meta { display: none; }
+    }
 
-      .card {
-        padding: 16px;
-      }
-
-      .stats {
-        grid-template-columns: 1fr;
-      }
-
-      .insights {
-        grid-template-columns: 1fr;
-      }
-
-      .year-tabs {
-        grid-template-columns: 1fr;
-      }
-
-      .chart-row {
-        grid-template-columns: 54px 1fr 40px;
-        gap: 8px;
-        font-size: 0.92rem;
-      }
-
-      td {
-        grid-template-columns: 1fr;
-        gap: 5px;
-      }
-
-      .badge {
-        white-space: normal;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
-    <header>
-      <h1>Kakometer</h1>
-      <p class="subtitle">Én kake til, så blir det bedre.</p>
-    </header>
-
-    <section class="grid">
-      <div class="card barometer-card">
-        <div class="barometer-title">Iselin-er-fornøyd-barometer</div>
-
-        <div class="score" id="scoreText">0%</div>
-        <div class="mood" id="moodText">Beregner kakehumør...</div>
-
-        <div class="barometer">
-          <div class="barometer-fill" id="barometerFill"></div>
-        </div>
-
-        <div class="barometer-labels">
-          <span>Marsipankake-krise</span>
-          <span>Full kakeharmoni</span>
-        </div>
-
-        <div class="quote" id="quoteText">
-          Laster inn Iselin Garseg-statistikk...
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2 13h12v1.5H2zM3 8h10v4H3zM7.25 3h1.5v4h-1.5z" fill="#fff" />
+          </svg>
+        </span>
+        Kakometer
       </div>
-
-      <div class="card">
-        <div class="cake-stage">
-          <div class="cake" id="cakeEmoji">🎂</div>
-        </div>
-
-        <p class="cake-note" id="cakeNote">
-          Kaken vokser for hver registrerte kake.
-        </p>
-      </div>
-    </section>
-
-    <div class="view-controls">
-      <nav class="year-tabs" aria-label="Velg år">
-        <button class="year-tab active" type="button" data-year="2026">2026</button>
-        <button class="year-tab" type="button" data-year="2025">2025</button>
-      </nav>
-
-      <button class="analysis-toggle" id="analysisToggle" type="button">
-        Analyse
+      <div class="segmented" id="yearTabs" role="group" aria-label="Velg år"></div>
+      <button class="btn btn-primary" id="openFormButton" type="button">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        <span><span class="label-long">Registrer </span>kake</span>
       </button>
     </div>
+  </header>
 
-    <section class="stats">
-      <div class="stat-box">
-        <div class="stat-number" id="totalCakes">0</div>
-        <div class="stat-label">kaker totalt</div>
+  <main>
+    <section class="card overview" aria-labelledby="barometerTitle">
+      <div class="gauge-panel">
+        <div>
+          <div class="gauge" role="img" aria-labelledby="scoreText">
+            <svg viewBox="0 0 220 124" aria-hidden="true">
+              <path class="gauge-track" d="M 14 112 A 96 96 0 0 1 206 112" fill="none" stroke-width="16" stroke-linecap="round" />
+              <path class="gauge-fill" id="gaugeFill" d="M 14 112 A 96 96 0 0 1 206 112" fill="none" stroke="#c9bfb4" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+            </svg>
+            <div class="gauge-value">
+              <div class="gauge-score num" id="scoreText">–<small>%</small></div>
+            </div>
+          </div>
+          <div class="gauge-scale"><span>Marsipankrise</span><span>Kakeharmoni</span></div>
+        </div>
+
+        <div>
+          <div class="eyebrow" id="barometerTitle">Iselin-er-fornøyd-barometer</div>
+          <div class="mood-title" id="moodText">Henter kakeloggen …</div>
+          <div style="margin-top: 10px;"><span class="status-pill" id="statusPill">Laster</span></div>
+          <blockquote class="quote">
+            <p id="quoteText">&nbsp;</p>
+            <cite>Iselin Garseg</cite>
+          </blockquote>
+        </div>
       </div>
 
-      <div class="stat-box">
-        <div class="stat-number" id="marzipanCount">0</div>
-        <div class="stat-label">marsipankaker</div>
+      <div class="kpis">
+        <div class="kpi">
+          <span class="kpi-label">Kaker totalt</span>
+          <span class="kpi-value num" id="totalCakes">–</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Marsipankaker</span>
+          <span class="kpi-value num" id="marzipanCount">–</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Dager per kake</span>
+          <span class="kpi-value num" id="cakeFrequency">–</span>
+        </div>
       </div>
-
-      <div class="stat-box">
-        <div class="stat-number" id="cakeFrequency">0</div>
-        <div class="stat-label">dager per kake</div>
-      </div>
-
     </section>
 
     <section class="insights" aria-label="Kakeinnsikt">
-      <article class="insight-card">
-        <div class="insight-label">Siste kake</div>
-        <div class="insight-value" id="latestCakeValue">Ingen ennå</div>
-        <div class="insight-detail" id="latestCakeDetail">Kakeloggen venter på første registrering.</div>
+      <article class="card insight">
+        <div class="eyebrow">Siste kake</div>
+        <div class="insight-value" id="latestCakeValue">–</div>
+        <div class="insight-detail" id="latestCakeDetail">&nbsp;</div>
       </article>
-
-      <article class="insight-card">
-        <div class="insight-label">Denne måneden</div>
-        <div class="insight-value" id="monthStatusValue">0 kaker</div>
-        <div class="insight-detail" id="monthStatusDetail">Ingen ferske kakedata.</div>
+      <article class="card insight">
+        <div class="eyebrow" id="monthStatusLabel">Denne måneden</div>
+        <div class="insight-value" id="monthStatusValue">–</div>
+        <div class="insight-detail" id="monthStatusDetail">&nbsp;</div>
       </article>
-
-      <article class="insight-card">
-        <div class="insight-label">Beste valg</div>
-        <div class="insight-value" id="bestCakeValue">Ikke nok data</div>
-        <div class="insight-detail" id="bestCakeDetail">Registrer flere kaker for å se mønsteret.</div>
+      <article class="card insight">
+        <div class="eyebrow">Beste valg</div>
+        <div class="insight-value" id="bestCakeValue">–</div>
+        <div class="insight-detail" id="bestCakeDetail">&nbsp;</div>
       </article>
-
-      <article class="insight-card">
-        <div class="insight-label">Risikosone</div>
-        <div class="insight-value" id="riskCakeValue">Ikke nok data</div>
-        <div class="insight-detail" id="riskCakeDetail">Marsipanradaren er ikke kalibrert ennå.</div>
+      <article class="card insight">
+        <div class="eyebrow">Risikosone</div>
+        <div class="insight-value" id="riskCakeValue">–</div>
+        <div class="insight-detail" id="riskCakeDetail">&nbsp;</div>
       </article>
     </section>
 
-    <section class="card analysis-section" id="analysisSection" aria-live="polite">
-      <div class="analysis-header">
-        <div>
-          <h2>Kakeanalyse 2025 vs 2026</h2>
-          <p class="analysis-lead" id="analysisLead">
-            Sammenligner kakevolum, marsipanrisiko og Iselin-effekt på tvers av år.
-          </p>
-        </div>
-
-        <button class="secondary-button" id="closeAnalysisButton" type="button">
-          Tilbake til logg
-        </button>
+    <section class="card" aria-labelledby="logTitle">
+      <div class="section-head">
+        <h2 id="logTitle">Kakelogg</h2>
+        <span class="section-sub" id="logCount"></span>
       </div>
-
-      <div class="analysis-grid" id="analysisSummary"></div>
-
-      <div class="chart-grid">
-        <article class="chart-panel">
-          <h3>Kaker per år</h3>
-          <div class="bar-chart" id="yearCakeChart"></div>
-        </article>
-
-        <article class="chart-panel">
-          <h3>Marsipanandel</h3>
-          <div class="bar-chart" id="marzipanShareChart"></div>
-        </article>
-      </div>
-
-      <div class="analysis-note" id="analysisNote">
-        Laster analyse...
-      </div>
-    </section>
-
-    <section class="card table-card">
-      <h2>Kakelogg</h2>
-
-      <table>
+      <table class="log-table">
         <thead>
           <tr>
-            <th>Dato</th>
-            <th>Årsak</th>
-            <th>Kake</th>
-            <th>Antall</th>
-            <th>Effekt på Iselin</th>
-            <th>Slett</th>
+            <th scope="col">Dato</th>
+            <th scope="col">Kake</th>
+            <th scope="col">Anledning</th>
+            <th scope="col">Effekt på Iselin</th>
+            <th scope="col"><span class="visually-hidden">Handlinger</span></th>
           </tr>
         </thead>
-
         <tbody id="cakeTableBody"></tbody>
       </table>
+      <div class="log-footer" id="logFooter" hidden>
+        <button class="btn-text" id="showAllButton" type="button">Vis alle</button>
+      </div>
     </section>
 
-    <section class="card form-card">
-      <h2>Legg til ny kake</h2>
+    <section class="card" aria-labelledby="analysisTitle">
+      <div class="section-head">
+        <h2 id="analysisTitle">Analyse</h2>
+        <span class="section-sub" id="analysisLead"></span>
+      </div>
+      <div class="analysis-body">
+        <div class="analysis-grid" id="analysisSummary"></div>
+        <div class="chart-grid">
+          <div>
+            <h3>Kaker per år</h3>
+            <div id="yearCakeChart"></div>
+          </div>
+          <div>
+            <h3>Marsipanandel</h3>
+            <div id="marzipanShareChart"></div>
+          </div>
+        </div>
+        <p class="analysis-note" id="analysisNote"></p>
+      </div>
+    </section>
 
-      <form id="cakeForm">
-        <div class="form-main-fields">
-          <input type="date" id="dateInput" required />
+    <p class="footnote">Kakeloggen er felles for alle som bruker siden.</p>
+  </main>
 
-          <input
-            type="text"
-            id="reasonInput"
-            placeholder="Årsak, f.eks. bursdag, lønn, ren kakeplikt"
-            required
-          />
+  <dialog id="cakeDialog" aria-labelledby="dialogTitle">
+    <form id="cakeForm" novalidate>
+      <div class="dialog-head">
+        <h2 id="dialogTitle">Registrer kake</h2>
+        <button class="icon-button" type="button" id="closeFormButton" aria-label="Lukk">×</button>
+      </div>
+
+      <div class="form-body">
+        <div class="field">
+          <label for="dateInput">Dato</label>
+          <input class="input" type="date" id="dateInput" required />
         </div>
 
-        <div class="cake-lines" id="cakeLines"></div>
+        <div class="field">
+          <label for="reasonInput">Anledning</label>
+          <input class="input" type="text" id="reasonInput" placeholder="F.eks. bursdag, lønn eller ren kakeplikt" autocomplete="off" required />
+          <div class="chips" id="reasonChips"></div>
+        </div>
 
-        <button class="secondary-button" id="addCakeLineButton" type="button">
-          Legg til kake
-        </button>
+        <div class="field">
+          <span class="field-label">Kaker</span>
+          <div class="cake-lines" id="cakeLines"></div>
+          <div><button class="btn-text" id="addCakeLineButton" type="button">+ Legg til en kake til</button></div>
+        </div>
 
-        <button type="submit">Registrer kake</button>
-      </form>
+        <div class="form-error" id="formError" role="alert"></div>
+      </div>
 
-      <p class="mini-text">
-        Data lagres via API-et, slik at flere kan bruke samme kakelogg.
-      </p>
+      <div class="dialog-foot">
+        <button class="btn btn-ghost" type="button" id="cancelFormButton">Avbryt</button>
+        <button class="btn btn-primary" type="submit" id="submitButton">Registrer</button>
+      </div>
+    </form>
+  </dialog>
 
-      <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
-    </section>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <style>
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+  </style>
 
   <script>
     let cakes = [];
-    let selectedYear = "2026";
+    let selectedYear = String(new Date().getFullYear());
     let cakeLineCounter = 0;
     let cakeLines = [];
+    let showAll = false;
+    let pendingDeleteId = null;
+    let pendingDeleteTimer = null;
+    let toastTimer = null;
+
+    const LOG_LIMIT = 8;
 
     const cakeTypeOptions = [
       "Marsipankake",
@@ -1035,59 +954,59 @@
       "Annet"
     ];
 
-    const barometerFill = document.getElementById("barometerFill");
-    const scoreText = document.getElementById("scoreText");
-    const moodText = document.getElementById("moodText");
-    const quoteText = document.getElementById("quoteText");
-    const cakeEmoji = document.getElementById("cakeEmoji");
-    const cakeNote = document.getElementById("cakeNote");
+    const reasonSuggestions = ["Bursdag", "Lønn", "Fredag", "Ny kollega", "Kakeplikt"];
 
-    const totalCakes = document.getElementById("totalCakes");
-    const marzipanCount = document.getElementById("marzipanCount");
-    const cakeFrequency = document.getElementById("cakeFrequency");
-    const latestCakeValue = document.getElementById("latestCakeValue");
-    const latestCakeDetail = document.getElementById("latestCakeDetail");
-    const monthStatusValue = document.getElementById("monthStatusValue");
-    const monthStatusDetail = document.getElementById("monthStatusDetail");
-    const bestCakeValue = document.getElementById("bestCakeValue");
-    const bestCakeDetail = document.getElementById("bestCakeDetail");
-    const riskCakeValue = document.getElementById("riskCakeValue");
-    const riskCakeDetail = document.getElementById("riskCakeDetail");
-    const cakeTableBody = document.getElementById("cakeTableBody");
-    const analysisToggle = document.getElementById("analysisToggle");
-    const analysisSection = document.getElementById("analysisSection");
-    const closeAnalysisButton = document.getElementById("closeAnalysisButton");
-    const analysisLead = document.getElementById("analysisLead");
-    const analysisSummary = document.getElementById("analysisSummary");
-    const yearCakeChart = document.getElementById("yearCakeChart");
-    const marzipanShareChart = document.getElementById("marzipanShareChart");
-    const analysisNote = document.getElementById("analysisNote");
+    const $ = (id) => document.getElementById(id);
 
-    const cakeForm = document.getElementById("cakeForm");
-    const dateInput = document.getElementById("dateInput");
-    const reasonInput = document.getElementById("reasonInput");
-    const cakeLinesContainer = document.getElementById("cakeLines");
-    const addCakeLineButton = document.getElementById("addCakeLineButton");
-    const formFeedback = document.getElementById("formFeedback");
-    const yearTabs = document.querySelectorAll(".year-tab");
-    const analysisYears = ["2025", "2026"];
+    const gaugeFill = $("gaugeFill");
+    const scoreText = $("scoreText");
+    const moodText = $("moodText");
+    const statusPill = $("statusPill");
+    const quoteText = $("quoteText");
+    const totalCakes = $("totalCakes");
+    const marzipanCount = $("marzipanCount");
+    const cakeFrequency = $("cakeFrequency");
+    const latestCakeValue = $("latestCakeValue");
+    const latestCakeDetail = $("latestCakeDetail");
+    const monthStatusLabel = $("monthStatusLabel");
+    const monthStatusValue = $("monthStatusValue");
+    const monthStatusDetail = $("monthStatusDetail");
+    const bestCakeValue = $("bestCakeValue");
+    const bestCakeDetail = $("bestCakeDetail");
+    const riskCakeValue = $("riskCakeValue");
+    const riskCakeDetail = $("riskCakeDetail");
+    const cakeTableBody = $("cakeTableBody");
+    const logCount = $("logCount");
+    const logFooter = $("logFooter");
+    const showAllButton = $("showAllButton");
+    const analysisLead = $("analysisLead");
+    const analysisSummary = $("analysisSummary");
+    const yearCakeChart = $("yearCakeChart");
+    const marzipanShareChart = $("marzipanShareChart");
+    const analysisNote = $("analysisNote");
+    const yearTabsContainer = $("yearTabs");
+    const cakeDialog = $("cakeDialog");
+    const cakeForm = $("cakeForm");
+    const dateInput = $("dateInput");
+    const reasonInput = $("reasonInput");
+    const reasonChips = $("reasonChips");
+    const cakeLinesContainer = $("cakeLines");
+    const addCakeLineButton = $("addCakeLineButton");
+    const formError = $("formError");
+    const submitButton = $("submitButton");
+    const toast = $("toast");
 
-    dateInput.valueAsDate = new Date();
+    /* ---------- Hjelpere ---------- */
 
-    function createCakeLine() {
-      cakeLineCounter += 1;
-      return {
-        id: `cake-line-${cakeLineCounter}`,
-        type: "",
-        amount: 1
-      };
+    function todayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function createId() {
       if (window.crypto && crypto.randomUUID) {
         return crypto.randomUUID();
       }
-
       return "cake-" + Date.now() + "-" + Math.floor(Math.random() * 100000);
     }
 
@@ -1095,6 +1014,10 @@
       const element = document.createElement("div");
       element.textContent = value;
       return element.innerHTML;
+    }
+
+    function plural(n, one, many) {
+      return `${n} ${n === 1 ? one : many}`;
     }
 
     async function apiRequest(path, options = {}) {
@@ -1105,104 +1028,52 @@
           ...options.headers
         }
       });
-
       const payload = await response.json().catch(() => null);
-
       if (!response.ok) {
         throw new Error(payload?.error || "API-kallet feilet.");
       }
-
       return payload;
     }
 
-    function renderCakeLines() {
-      cakeLinesContainer.innerHTML = "";
-
-      cakeLines.forEach((line) => {
-        const cakeLine = document.createElement("div");
-        cakeLine.className = "cake-line";
-        cakeLine.dataset.id = line.id;
-
-        const options = cakeTypeOptions
-          .map((option) => {
-            const selected = option === line.type ? "selected" : "";
-            return `<option value="${option}" ${selected}>${option}</option>`;
-          })
-          .join("");
-
-        cakeLine.innerHTML = `
-          <select class="cake-line-type" required>
-            <option value="">Velg kake</option>
-            ${options}
-          </select>
-
-          <input
-            class="cake-line-amount"
-            type="number"
-            min="1"
-            step="1"
-            value="${line.amount}"
-            placeholder="Antall"
-            aria-label="Antall kaker"
-            required
-          />
-
-          <button
-            class="remove-cake-line-button"
-            type="button"
-            aria-label="Fjern kake"
-            title="Fjern kake"
-          >
-            ×
-          </button>
-        `;
-
-        cakeLinesContainer.appendChild(cakeLine);
-      });
-
-      updateRemoveCakeLineButtons();
+    function showToast(message, isError = false) {
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("visible"), 3800);
     }
 
-    function updateCakeLine(id, updates) {
-      cakeLines = cakeLines.map((line) => {
-        if (line.id !== id) {
-          return line;
-        }
-
-        return {
-          ...line,
-          ...updates
-        };
+    function formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString("no-NO", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
       });
     }
 
-    function updateRemoveCakeLineButtons() {
-      const buttons = cakeLinesContainer.querySelectorAll(".remove-cake-line-button");
-
-      buttons.forEach((button) => {
-        button.disabled = cakeLines.length === 1;
+    function formatShortDate(dateString) {
+      return new Date(dateString).toLocaleDateString("no-NO", {
+        day: "numeric",
+        month: "short"
       });
     }
 
-    function resetCakeLines() {
-      cakeLines = [createCakeLine()];
-      renderCakeLines();
+    function formatMonthName(dateString) {
+      return new Date(dateString).toLocaleDateString("no-NO", { month: "long" });
     }
 
-    function getCakeLinesForSubmit() {
-      return cakeLines.map((line) => ({
-        type: line.type.trim(),
-        amount: Math.max(1, Number(line.amount) || 1)
-      }));
+    function capitalize(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
     }
 
-    async function loadCakes() {
-      cakes = await apiRequest("/api/cakes");
-      renderDashboard();
-    }
+    /* ---------- Kakelogikk ---------- */
 
     function getVisibleCakes() {
       return cakes.filter((cake) => cake.date.startsWith(selectedYear));
+    }
+
+    function getCakesForYear(year) {
+      return cakes.filter((cake) => cake.date.startsWith(year));
     }
 
     function isMarzipanCake(type) {
@@ -1217,7 +1088,6 @@
       if (isUnknownCake(cake.type)) {
         return [];
       }
-
       return cake.type
         .split(/\s*,\s*|\s+og\s+/i)
         .map((type) => type.trim())
@@ -1228,214 +1098,129 @@
       return Math.max(1, Number(cake.amount) || 1);
     }
 
-    function getCakeUnitCount(cake) {
+    function getCakeAmount(cake) {
       return Math.max(1, getCakeTypes(cake).length) * getCakeMultiplier(cake);
     }
 
     function getMarzipanCount(cake) {
-      return getCakeTypes(cake)
-        .filter((type) => isMarzipanCake(type))
-        .length * getCakeMultiplier(cake);
+      return getCakeTypes(cake).filter(isMarzipanCake).length * getCakeMultiplier(cake);
     }
 
     function getNonMarzipanCount(cake) {
-      return getCakeTypes(cake)
-        .filter((type) => !isMarzipanCake(type))
-        .length * getCakeMultiplier(cake);
-    }
-
-    function calculateBarometer() {
-      let score = 50;
-
-      getVisibleCakes().forEach((cake) => {
-        score -= getMarzipanCount(cake) * 12;
-        score += getNonMarzipanCount(cake) * 8;
-      });
-
-      return Math.max(0, Math.min(100, score));
-    }
-
-    function getMood(score) {
-      if (score <= 20) {
-        return "Kritisk marsipannivå. Send sjokoladekake umiddelbart.";
-      }
-
-      if (score <= 40) {
-        return "Iselin later som hun er fornøyd, men vi vet bedre.";
-      }
-
-      if (score <= 60) {
-        return "Stabilt, men kakepolitikken kan forbedres.";
-      }
-
-      if (score <= 80) {
-        return "God stemning. Kakekontoret leverer.";
-      }
-
-      return "Ekstase. Iselin vurderer å nominere dere til kakepris.";
-    }
-
-    function getQuote(score, marzipanAmount, total) {
-      const marzipanPercent = total === 0
-        ? 0
-        : Math.round((marzipanAmount / total) * 100);
-
-      if (total === 0) {
-        return "Av Iselin Garseg: Ingen kake registrert. Dette er ikke statistikk. Dette er en nødssituasjon.";
-      }
-
-      if (marzipanPercent >= 50) {
-        return "Av Iselin Garseg: Altfor mye marsipan. Dette må tas opp i neste medarbeidersamtale.";
-      }
-
-      if (score >= 75) {
-        return "Av Iselin Garseg: Dette er ikke bare kake. Dette er kulturbygging.";
-      }
-
-      if (score <= 35) {
-        return "Av Iselin Garseg: Jeg sier ikke at marsipankake er feil, men statistikken lyver ikke.";
-      }
-
-      return "Av Iselin Garseg: Foreløpig akseptabel kakeføring, men forbedringspotensialet er betydelig.";
-    }
-
-    function calculateCakeFrequency() {
-      const totalAmount = getTotalCakeAmount();
-      const visibleCakes = getVisibleCakes();
-
-      if (totalAmount < 2 || visibleCakes.length < 2) {
-        return "-";
-      }
-
-      const sortedDates = visibleCakes
-        .map((cake) => new Date(cake.date))
-        .sort((a, b) => a - b);
-
-      const firstDate = sortedDates[0];
-      const lastDate = sortedDates[sortedDates.length - 1];
-
-      const diffMs = lastDate - firstDate;
-      const diffDays = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
-
-      const frequency = diffDays / totalAmount;
-
-      return frequency.toFixed(1);
-    }
-
-    function getCakeAmount(cake) {
-      return getCakeUnitCount(cake);
+      return getCakeTypes(cake).filter((type) => !isMarzipanCake(type)).length * getCakeMultiplier(cake);
     }
 
     function getTotalCakeAmount(cakeList = getVisibleCakes()) {
       return cakeList.reduce((sum, cake) => sum + getCakeAmount(cake), 0);
     }
 
-    function getCakeEffectLabel(cake) {
-      const marzipanAmount = getMarzipanCount(cake);
-      const nonMarzipanAmount = getNonMarzipanCount(cake);
-
-      if (isUnknownCake(cake.type)) {
-        return "ukjent effekt";
-      }
-
-      if (marzipanAmount > 0 && nonMarzipanAmount > 0) {
-        return "blandet effekt";
-      }
-
-      if (marzipanAmount > 0) {
-        return "Iselin ned";
-      }
-
-      return "Iselin opp";
+    function calculateBarometerForCakes(cakeList) {
+      let score = 50;
+      cakeList.forEach((cake) => {
+        score -= getMarzipanCount(cake) * 12;
+        score += getNonMarzipanCount(cake) * 8;
+      });
+      return Math.max(0, Math.min(100, score));
     }
 
-    function formatDate(dateString) {
-      const date = new Date(dateString);
-
-      return date.toLocaleDateString("no-NO", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-      });
+    function getTone(score) {
+      if (score <= 35) return "bad";
+      if (score <= 60) return "warn";
+      return "good";
     }
 
-    function formatMonthName(dateString) {
-      const date = new Date(dateString);
+    function getToneColor(tone) {
+      return { good: "#2e7d4f", warn: "#c08a2b", bad: "#c2522d" }[tone];
+    }
 
-      return date.toLocaleDateString("no-NO", {
-        month: "long"
-      });
+    function getStatusLabel(score) {
+      if (score <= 20) return "Kritisk";
+      if (score <= 40) return "Svak";
+      if (score <= 60) return "Stabil";
+      if (score <= 80) return "God";
+      return "Utmerket";
+    }
+
+    function getMood(score) {
+      if (score <= 20) return "Kritisk marsipannivå. Send sjokoladekake umiddelbart.";
+      if (score <= 40) return "Iselin later som hun er fornøyd, men vi vet bedre.";
+      if (score <= 60) return "Stabilt, men kakepolitikken kan forbedres.";
+      if (score <= 80) return "God stemning. Kakekontoret leverer.";
+      return "Ekstase. Iselin vurderer å nominere dere til kakepris.";
+    }
+
+    function getQuote(score, marzipanAmount, total) {
+      const marzipanPercent = total === 0 ? 0 : Math.round((marzipanAmount / total) * 100);
+      if (total === 0) return "«Ingen kake registrert. Dette er ikke statistikk. Dette er en nødssituasjon.»";
+      if (marzipanPercent >= 50) return "«Altfor mye marsipan. Dette må tas opp i neste medarbeidersamtale.»";
+      if (score >= 75) return "«Dette er ikke bare kake. Dette er kulturbygging.»";
+      if (score <= 35) return "«Jeg sier ikke at marsipankake er feil, men statistikken lyver ikke.»";
+      return "«Foreløpig akseptabel kakeføring, men forbedringspotensialet er betydelig.»";
+    }
+
+    function calculateCakeFrequency(visibleCakes) {
+      const totalAmount = getTotalCakeAmount(visibleCakes);
+      if (totalAmount < 2 || visibleCakes.length < 2) {
+        return "–";
+      }
+      const sortedDates = visibleCakes.map((cake) => new Date(cake.date)).sort((a, b) => a - b);
+      const diffMs = sortedDates[sortedDates.length - 1] - sortedDates[0];
+      const diffDays = Math.max(1, Math.ceil(diffMs / 86400000));
+      return (diffDays / totalAmount).toFixed(1).replace(".", ",");
+    }
+
+    function getEffect(cake) {
+      const marzipan = getMarzipanCount(cake);
+      const other = getNonMarzipanCount(cake);
+      if (isUnknownCake(cake.type)) return { cls: "neutral", label: "Ukjent" };
+      if (marzipan > 0 && other > 0) return { cls: "mixed", label: "Blandet" };
+      if (marzipan > 0) return { cls: "bad", label: "Iselin ned" };
+      return { cls: "good", label: "Iselin opp" };
     }
 
     function getSortedCakes(cakeList) {
-      return [...cakeList].sort((a, b) => new Date(b.date) - new Date(a.date));
+      return [...cakeList].sort((a, b) =>
+        new Date(b.date) - new Date(a.date) || String(b.created_at || "").localeCompare(String(a.created_at || ""))
+      );
     }
 
     function getCakeTypeStats(cakeList) {
       const stats = new Map();
-
       cakeList.forEach((cake) => {
         getCakeTypes(cake).forEach((type) => {
           const amount = getCakeMultiplier(cake);
-          const current = stats.get(type) || {
-            type,
-            amount: 0,
-            marzipanAmount: 0,
-            nonMarzipanAmount: 0
-          };
-
+          const current = stats.get(type) || { type, amount: 0, marzipanAmount: 0, nonMarzipanAmount: 0 };
           current.amount += amount;
-
           if (isMarzipanCake(type)) {
             current.marzipanAmount += amount;
           } else {
             current.nonMarzipanAmount += amount;
           }
-
           stats.set(type, current);
         });
       });
-
       return [...stats.values()];
     }
 
-    function getCakesForYear(year) {
-      return cakes.filter((cake) => cake.date.startsWith(year));
-    }
-
-    function calculateBarometerForCakes(cakeList) {
-      let score = 50;
-
-      cakeList.forEach((cake) => {
-        score -= getMarzipanCount(cake) * 12;
-        score += getNonMarzipanCount(cake) * 8;
-      });
-
-      return Math.max(0, Math.min(100, score));
+    function getYears() {
+      const years = new Set(cakes.map((cake) => cake.date.slice(0, 4)));
+      years.add(String(new Date().getFullYear()));
+      return [...years].sort((a, b) => b.localeCompare(a));
     }
 
     function getYearAnalysis(year) {
       const yearCakes = getCakesForYear(year);
       const total = getTotalCakeAmount(yearCakes);
       const marzipanAmount = yearCakes.reduce((sum, cake) => sum + getMarzipanCount(cake), 0);
-      const nonMarzipanAmount = yearCakes.reduce((sum, cake) => sum + getNonMarzipanCount(cake), 0);
-      const marzipanPercent = total === 0
-        ? 0
-        : Math.round((marzipanAmount / total) * 100);
+      const marzipanPercent = total === 0 ? 0 : Math.round((marzipanAmount / total) * 100);
       const activeMonths = new Set(yearCakes.map((cake) => cake.date.slice(0, 7))).size;
-      const cakesPerActiveMonth = activeMonths === 0
-        ? 0
-        : total / activeMonths;
-      const typeStats = getCakeTypeStats(yearCakes);
-      const topCake = typeStats
+      const cakesPerActiveMonth = activeMonths === 0 ? 0 : total / activeMonths;
+      const topCake = getCakeTypeStats(yearCakes)
         .sort((a, b) => b.amount - a.amount || a.type.localeCompare(b.type, "no"))[0];
-
       return {
         year,
-        cakes: yearCakes,
         total,
         marzipanAmount,
-        nonMarzipanAmount,
         marzipanPercent,
         activeMonths,
         cakesPerActiveMonth,
@@ -1444,125 +1229,62 @@
       };
     }
 
-    function formatChange(value) {
-      if (value > 0) {
-        return `+${value}`;
+    function formatChange(value, suffix = "") {
+      if (value > 0) return `+${value}${suffix}`;
+      if (value < 0) return `−${Math.abs(value)}${suffix}`;
+      return `0${suffix}`;
+    }
+
+    /* ---------- Rendering ---------- */
+
+    function renderYearTabs() {
+      const years = getYears();
+      if (!years.includes(selectedYear)) {
+        selectedYear = years[0];
       }
-
-      return String(value);
+      yearTabsContainer.innerHTML = years
+        .slice(0, 4)
+        .map((year) => `<button type="button" data-year="${year}" aria-pressed="${year === selectedYear}">${year}</button>`)
+        .join("");
     }
 
-    function renderAnalysisCard(label, value, detail) {
-      return `
-        <article class="analysis-card">
-          <div class="analysis-label">${label}</div>
-          <div class="analysis-value">${value}</div>
-          <div class="analysis-detail">${detail}</div>
-        </article>
-      `;
-    }
-
-    function renderChart(container, rows, getValue, valueSuffix = "") {
-      const maxValue = Math.max(1, ...rows.map(getValue));
-
-      container.innerHTML = rows.map((row) => {
-        const value = getValue(row);
-        const width = value === 0 ? 0 : Math.max(5, Math.round((value / maxValue) * 100));
-        const fillClass = row.marzipanPercent <= 25 ? "good-chart" : "";
-
-        return `
-          <div class="chart-row">
-            <span>${escapeHtml(row.year)}</span>
-            <span class="chart-track">
-              <span class="chart-fill ${fillClass}" style="width: ${width}%"></span>
-            </span>
-            <span>${value}${valueSuffix}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderAnalysis() {
-      const summaries = analysisYears.map(getYearAnalysis);
-      const previous = summaries[0];
-      const current = summaries[1];
-      const totalChange = current.total - previous.total;
-      const marzipanChange = current.marzipanPercent - previous.marzipanPercent;
-      const scoreChange = current.score - previous.score;
-      const leader = current.total === previous.total
-        ? "uavgjort"
-        : current.total > previous.total
-          ? "2026 leder"
-          : "2025 leder";
-
-      analysisLead.textContent = `${leader} med ${Math.abs(totalChange)} ${Math.abs(totalChange) === 1 ? "kake" : "kaker"} i forskjell. Iselin-score er ${formatChange(scoreChange)} poeng fra 2025 til 2026.`;
-
-      analysisSummary.innerHTML = [
-        renderAnalysisCard(
-          "Kakevekst",
-          `${formatChange(totalChange)}`,
-          `2025: ${previous.total} · 2026: ${current.total} kaker.`
-        ),
-        renderAnalysisCard(
-          "Marsipantrend",
-          `${formatChange(marzipanChange)}%`,
-          `Marsipanandel: ${previous.marzipanPercent}% i 2025 og ${current.marzipanPercent}% i 2026.`
-        ),
-        renderAnalysisCard(
-          "Iselin-effekt",
-          `${formatChange(scoreChange)} poeng`,
-          `Score: ${previous.score}% i 2025 mot ${current.score}% i 2026.`
-        ),
-        renderAnalysisCard(
-          "Kakefart",
-          `${current.cakesPerActiveMonth.toFixed(1)}/mnd`,
-          current.activeMonths === 0
-            ? "2026 har ingen aktive kakemåneder ennå."
-            : `Basert på ${current.activeMonths} aktive ${current.activeMonths === 1 ? "måned" : "måneder"} i 2026.`
-        )
-      ].join("");
-
-      renderChart(yearCakeChart, summaries, (summary) => summary.total);
-      renderChart(marzipanShareChart, summaries, (summary) => summary.marzipanPercent, "%");
-
-      const bestYear = current.score === previous.score
-        ? "Begge år ligger likt på Iselin-skalaen."
-        : current.score > previous.score
-          ? "2026 ser mest Iselin-vennlig ut så langt."
-          : "2025 hadde bedre Iselin-balanse.";
-      const topCakeText = current.topCake
-        ? `Mest registrert i 2026: ${current.topCake.type} (${current.topCake.amount}).`
-        : "2026 trenger flere registreringer før favorittkaken kan kåres.";
-
-      analysisNote.textContent = `${bestYear} ${topCakeText} Marsipan bør holdes under 25% hvis kakepolitikken skal fremstå kontrollert.`;
+    function renderBarometer(score, total, marzipanAmount) {
+      const tone = total === 0 ? null : getTone(score);
+      gaugeFill.style.strokeDashoffset = String(100 - score);
+      gaugeFill.setAttribute("stroke", tone ? getToneColor(tone) : "#c9bfb4");
+      scoreText.innerHTML = `${score}<small>%</small>`;
+      scoreText.setAttribute("aria-label", `Iselin-score ${score} prosent`);
+      moodText.textContent = total === 0 ? "Ingen kaker registrert ennå." : getMood(score);
+      statusPill.className = `status-pill ${tone ? "tone-" + tone : ""}`;
+      statusPill.textContent = total === 0 ? "Ingen data" : getStatusLabel(score);
+      quoteText.textContent = getQuote(score, marzipanAmount, total);
     }
 
     function renderInsights(visibleCakes, total, marzipanAmount) {
-      const sortedCakes = getSortedCakes(visibleCakes);
-      const latestCake = sortedCakes[0];
-
+      const latestCake = getSortedCakes(visibleCakes)[0];
       if (latestCake) {
         latestCakeValue.textContent = latestCake.type;
-        latestCakeDetail.textContent = `${formatDate(latestCake.date)} · ${getCakeEffectLabel(latestCake)} · ${latestCake.reason}`;
+        latestCakeDetail.textContent = `${formatShortDate(latestCake.date)} · ${latestCake.reason}`;
       } else {
         latestCakeValue.textContent = "Ingen ennå";
-        latestCakeDetail.textContent = "Kakeloggen venter på første registrering.";
+        latestCakeDetail.textContent = "Venter på første kake.";
       }
 
       const today = new Date();
-      const currentMonthKey = `${selectedYear}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-      const monthCakes = visibleCakes.filter((cake) => cake.date.startsWith(currentMonthKey));
+      const isCurrentYear = selectedYear === String(today.getFullYear());
+      const latestMonthKey = latestCake ? latestCake.date.slice(0, 7) : `${selectedYear}-01`;
+      const monthKey = isCurrentYear
+        ? `${selectedYear}-${String(today.getMonth() + 1).padStart(2, "0")}`
+        : latestMonthKey;
+      const monthCakes = visibleCakes.filter((cake) => cake.date.startsWith(monthKey));
       const monthTotal = getTotalCakeAmount(monthCakes);
       const monthMarzipan = monthCakes.reduce((sum, cake) => sum + getMarzipanCount(cake), 0);
-      const monthName = formatMonthName(`${currentMonthKey}-01`);
-      const monthMarzipanPercent = monthTotal === 0
-        ? 0
-        : Math.round((monthMarzipan / monthTotal) * 100);
-
-      monthStatusValue.textContent = `${monthTotal} ${monthTotal === 1 ? "kake" : "kaker"}`;
+      const monthPercent = monthTotal === 0 ? 0 : Math.round((monthMarzipan / monthTotal) * 100);
+      monthStatusLabel.textContent = isCurrentYear ? "Denne måneden" : capitalize(formatMonthName(`${monthKey}-01`));
+      monthStatusValue.textContent = plural(monthTotal, "kake", "kaker");
       monthStatusDetail.textContent = monthTotal === 0
-        ? `${monthName}: ingen registreringer ennå.`
-        : `${monthName}: ${monthMarzipanPercent}% marsipanandel.`;
+        ? "Ingen registreringer ennå."
+        : `${monthPercent} % marsipanandel.`;
 
       const typeStats = getCakeTypeStats(visibleCakes);
       const bestCake = typeStats
@@ -1571,281 +1293,392 @@
       const riskCake = typeStats
         .filter((stat) => stat.marzipanAmount > 0)
         .sort((a, b) => b.marzipanAmount - a.marzipanAmount || a.type.localeCompare(b.type, "no"))[0];
-      const marzipanPercent = total === 0
-        ? 0
-        : Math.round((marzipanAmount / total) * 100);
+      const marzipanPercent = total === 0 ? 0 : Math.round((marzipanAmount / total) * 100);
 
       if (bestCake) {
         bestCakeValue.textContent = bestCake.type;
-        bestCakeDetail.textContent = `${bestCake.nonMarzipanAmount} positive registreringer for Iselin.`;
+        bestCakeDetail.textContent = `Registrert ${plural(bestCake.nonMarzipanAmount, "gang", "ganger")}.`;
       } else {
         bestCakeValue.textContent = "Ikke nok data";
-        bestCakeDetail.textContent = "Registrer en ikke-marsipankake for å få en favoritt.";
+        bestCakeDetail.textContent = "Registrer en kake uten marsipan.";
       }
 
       if (riskCake) {
         riskCakeValue.textContent = riskCake.type;
-        riskCakeDetail.textContent = `${riskCake.marzipanAmount} treff på marsipanradaren · ${marzipanPercent}% av totalen.`;
+        riskCakeDetail.textContent = `${plural(riskCake.marzipanAmount, "gang", "ganger")} · ${marzipanPercent} % av alle kaker.`;
       } else {
-        riskCakeValue.textContent = "Ingen marsipanfare";
-        riskCakeDetail.textContent = total === 0
-          ? "Marsipanradaren er ikke kalibrert ennå."
-          : "Foreløpig ingen registrert marsipanskade.";
+        riskCakeValue.textContent = "Ingen marsipan";
+        riskCakeDetail.textContent = total === 0 ? "Ingen data ennå." : "Alt ser trygt ut.";
       }
     }
+
+    function renderTable() {
+      const visibleCakes = getSortedCakes(getVisibleCakes());
+      const total = getTotalCakeAmount(visibleCakes);
+      logCount.textContent = visibleCakes.length === 0
+        ? ""
+        : `${plural(visibleCakes.length, "registrering", "registreringer")} · ${plural(total, "kake", "kaker")}`;
+
+      if (visibleCakes.length === 0) {
+        cakeTableBody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="6" class="empty-state">
+              <strong>Ingen kaker i ${escapeHtml(selectedYear)}</strong>
+              Dette er dramatisk. Trykk «Registrer kake» for å legge inn den første.
+            </td>
+          </tr>
+        `;
+        logFooter.hidden = true;
+        return;
+      }
+
+      const rows = showAll ? visibleCakes : visibleCakes.slice(0, LOG_LIMIT);
+
+      cakeTableBody.innerHTML = rows.map((cake) => {
+        const effect = getEffect(cake);
+        const amount = getCakeAmount(cake);
+        const isPending = pendingDeleteId === cake.id;
+        return `
+          <tr>
+            <td class="cell-date num">${formatDate(cake.date)}</td>
+            <td class="cell-cake">${escapeHtml(cake.type)}${amount > 1 ? ` <span class="cell-amount num">× ${amount}</span>` : ""}</td>
+            <td class="cell-reason">${escapeHtml(cake.reason)}</td>
+            <td class="cell-meta">${formatShortDate(cake.date)} · ${escapeHtml(cake.reason)}</td>
+            <td class="cell-effect"><span class="effect ${effect.cls}">${effect.label}</span></td>
+            <td class="cell-action">
+              <button class="delete-button ${isPending ? "confirm" : ""}" type="button" data-id="${escapeHtml(cake.id)}"
+                aria-label="${isPending ? "Bekreft sletting av" : "Slett"} ${escapeHtml(cake.type)}">
+                ${isPending ? "Bekreft" : "Slett"}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      if (visibleCakes.length > LOG_LIMIT) {
+        logFooter.hidden = false;
+        showAllButton.textContent = showAll ? "Vis færre" : `Vis alle ${visibleCakes.length}`;
+      } else {
+        logFooter.hidden = true;
+      }
+    }
+
+    function renderChart(container, rows, getValue, valueSuffix = "") {
+      const maxValue = Math.max(1, ...rows.map(getValue));
+      container.innerHTML = rows.map((row, index) => {
+        const value = getValue(row);
+        const width = value === 0 ? 0 : Math.max(4, Math.round((value / maxValue) * 100));
+        return `
+          <div class="chart-row">
+            <span class="year num">${escapeHtml(row.year)}</span>
+            <span class="chart-track"><span class="chart-fill ${index === 0 ? "" : "muted"}" style="width: ${width}%"></span></span>
+            <span class="val num">${value}${valueSuffix}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAnalysisCard(label, value, detail) {
+      return `
+        <div class="analysis-card">
+          <div class="eyebrow">${label}</div>
+          <div class="analysis-value num">${value}</div>
+          <div class="analysis-detail">${detail}</div>
+        </div>
+      `;
+    }
+
+    function renderAnalysis() {
+      const currentYear = selectedYear;
+      const previousYear = String(Number(selectedYear) - 1);
+      const current = getYearAnalysis(currentYear);
+      const previous = getYearAnalysis(previousYear);
+      const totalChange = current.total - previous.total;
+      const marzipanChange = current.marzipanPercent - previous.marzipanPercent;
+      const scoreChange = current.score - previous.score;
+
+      analysisLead.textContent = `${currentYear} sammenlignet med ${previousYear}`;
+
+      analysisSummary.innerHTML = [
+        renderAnalysisCard("Antall kaker", formatChange(totalChange), `${previous.total} i ${previousYear} · ${current.total} i ${currentYear}`),
+        renderAnalysisCard("Marsipanandel", formatChange(marzipanChange, " %"), `${previous.marzipanPercent} % → ${current.marzipanPercent} %`),
+        renderAnalysisCard("Iselin-score", formatChange(scoreChange), `${previous.score} → ${current.score} poeng`),
+        renderAnalysisCard(
+          "Kaker per måned",
+          current.cakesPerActiveMonth.toFixed(1).replace(".", ","),
+          current.activeMonths === 0 ? "Ingen aktive måneder ennå" : `Snitt over ${plural(current.activeMonths, "aktiv måned", "aktive måneder")}`
+        )
+      ].join("");
+
+      const rows = [current, previous];
+      renderChart(yearCakeChart, rows, (row) => row.total);
+      renderChart(marzipanShareChart, rows, (row) => row.marzipanPercent, " %");
+
+      const verdict = current.score === previous.score
+        ? "Begge år ligger likt på Iselin-skalaen."
+        : current.score > previous.score
+          ? `${currentYear} er mer Iselin-vennlig enn ${previousYear}.`
+          : `${previousYear} hadde bedre Iselin-balanse.`;
+      const topCakeText = current.topCake
+        ? ` Mest registrert i ${currentYear}: ${current.topCake.type} (${current.topCake.amount}).`
+        : "";
+      analysisNote.textContent = `${verdict}${topCakeText} Målet er under 25 % marsipan.`;
+    }
+
+    function renderDashboard() {
+      renderYearTabs();
+      const visibleCakes = getVisibleCakes();
+      const total = getTotalCakeAmount(visibleCakes);
+      const marzipanAmount = visibleCakes.reduce((sum, cake) => sum + getMarzipanCount(cake), 0);
+      const score = calculateBarometerForCakes(visibleCakes);
+
+      renderBarometer(score, total, marzipanAmount);
+      totalCakes.textContent = total;
+      marzipanCount.textContent = marzipanAmount;
+      cakeFrequency.textContent = calculateCakeFrequency(visibleCakes);
+
+      renderInsights(visibleCakes, total, marzipanAmount);
+      renderTable();
+      renderAnalysis();
+    }
+
+    async function loadCakes() {
+      cakes = await apiRequest("/api/cakes");
+      renderDashboard();
+    }
+
+    /* ---------- Sletting ---------- */
+
+    function resetPendingDelete() {
+      pendingDeleteId = null;
+      clearTimeout(pendingDeleteTimer);
+    }
+
+    cakeTableBody.addEventListener("click", async (event) => {
+      const button = event.target.closest(".delete-button");
+      if (!button) return;
+      const id = button.dataset.id;
+
+      if (pendingDeleteId !== id) {
+        resetPendingDelete();
+        pendingDeleteId = id;
+        pendingDeleteTimer = setTimeout(() => {
+          pendingDeleteId = null;
+          renderTable();
+        }, 4000);
+        renderTable();
+        cakeTableBody.querySelector(`.delete-button[data-id="${CSS.escape(id)}"]`)?.focus();
+        return;
+      }
+
+      resetPendingDelete();
+      const cake = cakes.find((item) => item.id === id);
+      try {
+        await apiRequest(`/api/cakes?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        await loadCakes();
+        showToast(`${cake ? cake.type : "Kaken"} er slettet.`);
+      } catch (error) {
+        renderTable();
+        showToast(error.message, true);
+      }
+    });
+
+    showAllButton.addEventListener("click", () => {
+      showAll = !showAll;
+      renderTable();
+    });
+
+    yearTabsContainer.addEventListener("click", (event) => {
+      const tab = event.target.closest("button[data-year]");
+      if (!tab) return;
+      selectedYear = tab.dataset.year;
+      showAll = false;
+      resetPendingDelete();
+      renderDashboard();
+    });
+
+    /* ---------- Skjema ---------- */
+
+    function createCakeLine() {
+      cakeLineCounter += 1;
+      return { id: `cake-line-${cakeLineCounter}`, type: "", amount: 1 };
+    }
+
+    function renderCakeLines() {
+      cakeLinesContainer.innerHTML = cakeLines.map((line, index) => {
+        const options = cakeTypeOptions
+          .map((option) => `<option value="${option}" ${option === line.type ? "selected" : ""}>${option}</option>`)
+          .join("");
+        return `
+          <div class="cake-line" data-id="${line.id}">
+            <select class="input cake-line-type" aria-label="Kaketype ${index + 1}" required>
+              <option value="">Velg kake</option>
+              ${options}
+            </select>
+            <div class="stepper">
+              <button type="button" data-step="-1" aria-label="Færre">−</button>
+              <input class="cake-line-amount num" type="number" min="1" step="1" inputmode="numeric" value="${line.amount}" aria-label="Antall" />
+              <button type="button" data-step="1" aria-label="Flere">+</button>
+            </div>
+            <button class="icon-button remove-cake-line-button" type="button" aria-label="Fjern kake" ${cakeLines.length === 1 ? "disabled" : ""}>×</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCakeLine(id, updates) {
+      cakeLines = cakeLines.map((line) => (line.id === id ? { ...line, ...updates } : line));
+    }
+
+    function resetForm() {
+      cakeLines = [createCakeLine()];
+      renderCakeLines();
+      reasonInput.value = "";
+      dateInput.value = todayString();
+      formError.textContent = "";
+    }
+
+    function openForm() {
+      resetForm();
+      cakeDialog.showModal();
+      reasonInput.focus();
+    }
+
+    function closeForm() {
+      cakeDialog.close();
+    }
+
+    reasonChips.innerHTML = reasonSuggestions
+      .map((text) => `<button type="button" class="chip" data-reason="${text}">${text}</button>`)
+      .join("");
+
+    reasonChips.addEventListener("click", (event) => {
+      const chip = event.target.closest(".chip");
+      if (!chip) return;
+      reasonInput.value = chip.dataset.reason;
+      reasonInput.focus();
+    });
+
+    function handleCakeLineChange(event) {
+      const cakeLine = event.target.closest(".cake-line");
+      if (!cakeLine) return;
+      if (event.target.classList.contains("cake-line-type")) {
+        updateCakeLine(cakeLine.dataset.id, { type: event.target.value });
+      }
+      if (event.target.classList.contains("cake-line-amount")) {
+        updateCakeLine(cakeLine.dataset.id, { amount: Math.max(1, Number(event.target.value) || 1) });
+      }
+      formError.textContent = "";
+    }
+
+    cakeLinesContainer.addEventListener("input", handleCakeLineChange);
+    cakeLinesContainer.addEventListener("change", handleCakeLineChange);
+
+    cakeLinesContainer.addEventListener("click", (event) => {
+      const cakeLine = event.target.closest(".cake-line");
+      if (!cakeLine) return;
+
+      const stepButton = event.target.closest("[data-step]");
+      if (stepButton) {
+        const input = cakeLine.querySelector(".cake-line-amount");
+        const next = Math.max(1, (Number(input.value) || 1) + Number(stepButton.dataset.step));
+        input.value = next;
+        updateCakeLine(cakeLine.dataset.id, { amount: next });
+        return;
+      }
+
+      if (event.target.closest(".remove-cake-line-button") && cakeLines.length > 1) {
+        cakeLines = cakeLines.filter((line) => line.id !== cakeLine.dataset.id);
+        renderCakeLines();
+      }
+    });
+
+    addCakeLineButton.addEventListener("click", () => {
+      cakeLines.push(createCakeLine());
+      renderCakeLines();
+      cakeLinesContainer.querySelector(".cake-line:last-child select")?.focus();
+    });
 
     function getSubmitFeedback(newCakes) {
       const total = getTotalCakeAmount(newCakes);
       const marzipanAmount = newCakes.reduce((sum, cake) => sum + getMarzipanCount(cake), 0);
-      const cakeNames = newCakes.map((cake) => cake.type).join(", ");
-
-      if (marzipanAmount === total) {
-        return `${cakeNames} registrert. Marsipanrisikoen er dokumentert.`;
-      }
-
-      if (marzipanAmount > 0) {
-        return `${cakeNames} registrert. Blandet effekt, men statistikken er oppdatert.`;
-      }
-
-      return `${cakeNames} registrert. Iselin-balansen styrket.`;
+      if (marzipanAmount === total) return "Registrert. Marsipanrisikoen er dokumentert.";
+      if (marzipanAmount > 0) return "Registrert. Blandet effekt, men statistikken er oppdatert.";
+      return "Registrert. Iselin-balansen er styrket.";
     }
 
-    function renderTable() {
-      cakeTableBody.innerHTML = "";
-      const visibleCakes = getVisibleCakes();
-
-      if (visibleCakes.length === 0) {
-        cakeTableBody.innerHTML = `
-          <tr>
-            <td colspan="6" class="empty-state" data-label="">
-              Ingen kaker registrert for ${selectedYear}. Dette er dramatisk.
-            </td>
-          </tr>
-        `;
-
-        return;
-      }
-
-      const sortedCakes = [...visibleCakes].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-      sortedCakes.forEach((cake) => {
-        const marzipanCount = getMarzipanCount(cake);
-        const nonMarzipanCount = getNonMarzipanCount(cake);
-        const unknown = isUnknownCake(cake.type);
-        const mixed = marzipanCount > 0 && nonMarzipanCount > 0;
-        const badgeClass = unknown ? "neutral" : mixed ? "mixed" : marzipanCount > 0 ? "bad" : "good";
-        const badgeText = unknown
-          ? "Ukjent"
-          : mixed
-            ? "Blandet effekt ↕"
-            : marzipanCount > 0
-              ? "Iselin ned 📉"
-              : "Iselin opp 📈";
-
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-          <td data-label="Dato">${formatDate(cake.date)}</td>
-          <td data-label="Årsak">${escapeHtml(cake.reason)}</td>
-          <td data-label="Kake">${escapeHtml(cake.type)}</td>
-          <td data-label="Antall">${getCakeAmount(cake)}</td>
-          <td data-label="Effekt">
-            <span class="badge ${badgeClass}">
-              ${badgeText}
-            </span>
-          </td>
-          <td class="table-action" data-label="Slett">
-            <button class="delete-cake-button" data-id="${cake.id}">
-              Slett
-            </button>
-          </td>
-        `;
-
-        cakeTableBody.appendChild(row);
-      });
-
-      const deleteButtons = document.querySelectorAll(".delete-cake-button");
-
-      deleteButtons.forEach((button) => {
-        button.addEventListener("click", function () {
-          const id = this.dataset.id;
-          deleteCake(id);
-        });
-      });
-    }
-
-    async function deleteCake(id) {
-      const cakeToDelete = cakes.find((cake) => cake.id === id);
-
-      if (!cakeToDelete) {
-        return;
-      }
-
-      const confirmDelete = confirm(
-        `Vil du slette "${cakeToDelete.type}" fra kakeloggen?`
-      );
-
-      if (!confirmDelete) {
-        return;
-      }
-
-      try {
-        await apiRequest(`/api/cakes?id=${encodeURIComponent(id)}`, {
-          method: "DELETE"
-        });
-        await loadCakes();
-      } catch (error) {
-        alert(error.message);
-      }
-    }
-
-    function renderDashboard() {
-      const visibleCakes = getVisibleCakes();
-      const total = getTotalCakeAmount(visibleCakes);
-      const marzipanAmount = visibleCakes.reduce((sum, cake) => {
-        return sum + getMarzipanCount(cake);
-      }, 0);
-
-      const score = calculateBarometer();
-      const frequency = calculateCakeFrequency();
-
-      barometerFill.style.width = `${score}%`;
-      scoreText.textContent = `${score}%`;
-      moodText.textContent = getMood(score);
-      quoteText.textContent = getQuote(score, marzipanAmount, total);
-
-      totalCakes.textContent = total;
-      marzipanCount.textContent = marzipanAmount;
-      cakeFrequency.textContent = frequency;
-
-      const cakeScale = 1 + total * 0.08;
-      cakeEmoji.style.setProperty("--cake-scale", cakeScale);
-      cakeNote.textContent = `Kontorkaken er nå ${cakeScale.toFixed(2)}x større enn ved start. Dette er vitenskapelig nok.`;
-
-      renderInsights(visibleCakes, total, marzipanAmount);
-      renderAnalysis();
-      renderTable();
-    }
-
-    cakeForm.addEventListener("submit", async function (event) {
+    cakeForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      const reason = reasonInput.value.trim();
+      const selectedCakes = cakeLines.map((line) => ({
+        type: line.type.trim(),
+        amount: Math.max(1, Number(line.amount) || 1)
+      }));
 
-      const selectedCakes = getCakeLinesForSubmit();
-
+      if (!dateInput.value) {
+        formError.textContent = "Velg en dato.";
+        dateInput.focus();
+        return;
+      }
+      if (!reason) {
+        formError.textContent = "Skriv inn en anledning.";
+        reasonInput.focus();
+        return;
+      }
       if (selectedCakes.some((cake) => !cake.type)) {
-        alert("Velg kaketype for alle kakelinjene.");
+        formError.textContent = "Velg kaketype for alle kakene.";
+        cakeLinesContainer.querySelector("select:invalid, select")?.focus();
         return;
       }
 
       const newCakes = selectedCakes.map((cake) => ({
         id: createId(),
         date: dateInput.value,
-        reason: reasonInput.value,
+        reason,
         type: cake.type,
         amount: cake.amount
       }));
 
+      submitButton.disabled = true;
+      submitButton.textContent = "Lagrer …";
       try {
         await apiRequest("/api/cakes", {
           method: "POST",
           body: JSON.stringify({ cakes: newCakes })
         });
-
-        reasonInput.value = "";
-        resetCakeLines();
-        dateInput.valueAsDate = new Date();
-        formFeedback.textContent = getSubmitFeedback(newCakes);
-        formFeedback.classList.add("visible");
-
+        selectedYear = dateInput.value.slice(0, 4);
+        closeForm();
         await loadCakes();
+        showToast(getSubmitFeedback(newCakes));
       } catch (error) {
-        alert(error.message);
+        formError.textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Registrer";
       }
     });
 
-    function handleCakeLineChange(event) {
-      const cakeLine = event.target.closest(".cake-line");
+    $("openFormButton").addEventListener("click", openForm);
+    $("closeFormButton").addEventListener("click", closeForm);
+    $("cancelFormButton").addEventListener("click", closeForm);
 
-      if (!cakeLine) {
-        return;
-      }
-
-      if (event.target.classList.contains("cake-line-type")) {
-        updateCakeLine(cakeLine.dataset.id, {
-          type: event.target.value
-        });
-      }
-
-      if (event.target.classList.contains("cake-line-amount")) {
-        updateCakeLine(cakeLine.dataset.id, {
-          amount: Math.max(1, Number(event.target.value) || 1)
-        });
-      }
-    }
-
-    cakeLinesContainer.addEventListener("input", handleCakeLineChange);
-    cakeLinesContainer.addEventListener("change", handleCakeLineChange);
-
-    cakeLinesContainer.addEventListener("click", function (event) {
-      const removeButton = event.target.closest(".remove-cake-line-button");
-
-      if (!removeButton || cakeLines.length === 1) {
-        return;
-      }
-
-      const cakeLine = removeButton.closest(".cake-line");
-      cakeLines = cakeLines.filter((line) => line.id !== cakeLine.dataset.id);
-      renderCakeLines();
+    cakeDialog.addEventListener("click", (event) => {
+      if (event.target === cakeDialog) closeForm();
     });
 
-    addCakeLineButton.addEventListener("click", function () {
-      cakeLines.push(createCakeLine());
-      renderCakeLines();
-    });
+    /* ---------- Start ---------- */
 
-    yearTabs.forEach((tab) => {
-      tab.addEventListener("click", function () {
-        selectedYear = this.dataset.year;
-
-        yearTabs.forEach((yearTab) => {
-          yearTab.classList.toggle("active", yearTab === this);
-        });
-
-        renderDashboard();
-      });
-    });
-
-    analysisToggle.addEventListener("click", function () {
-      const visible = analysisSection.classList.toggle("visible");
-      analysisToggle.classList.toggle("active", visible);
-      analysisToggle.textContent = visible ? "Skjul analyse" : "Analyse";
-
-      if (visible) {
-        renderAnalysis();
-        analysisSection.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      }
-    });
-
-    closeAnalysisButton.addEventListener("click", function () {
-      analysisSection.classList.remove("visible");
-      analysisToggle.classList.remove("active");
-      analysisToggle.textContent = "Analyse";
-      analysisToggle.focus();
-    });
-
-    resetCakeLines();
-
+    renderYearTabs();
     loadCakes().catch((error) => {
-      moodText.textContent = "Klarte ikke å laste kakeloggen.";
+      moodText.textContent = "Klarte ikke å hente kakeloggen.";
+      statusPill.textContent = "Feil";
+      statusPill.className = "status-pill tone-bad";
       quoteText.textContent = error.message;
-
       cakeTableBody.innerHTML = `
-        <tr>
-          <td colspan="6" class="empty-state" data-label="">
-            Klarte ikke å koble til API-et: ${escapeHtml(error.message)}
+        <tr class="empty-row">
+          <td colspan="6" class="empty-state">
+            <strong>Fikk ikke kontakt med databasen</strong>
+            ${escapeHtml(error.message)}
           </td>
         </tr>
       `;
